@@ -18,7 +18,7 @@ Today it is a single Next.js 16 app (App Router, TypeScript, Tailwind v4, shadcn
 ## Conventions
 
 - Routes live in `src/app/`, shared UI in `src/components/`, and shadcn primitives in `src/components/ui/` (add them with `pnpm dlx shadcn@latest add <name>`).
-- Server Components by default. Add `"use client"` only for interactivity.
+- Server Components by default. A Server Component renders on the server and sends no JavaScript to the browser. Add `"use client"` only for interactivity.
 - `src/lib/config.ts` is the only module that reads `process.env`. Everything else imports from it.
 - Cache Components is enabled. Read the bundled docs before using caching or dynamic APIs.
 - Use the `@/` import alias. No default exports except where Next.js requires them.

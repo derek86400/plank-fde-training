@@ -1,5 +1,16 @@
-import { config } from "@/lib/config";
+import { connection } from "next/server";
 
-export function GET() {
-  return Response.json({ status: "ok", commit: config.commit });
+import { getAppConfig } from "@/lib/config";
+
+export async function GET() {
+  await connection();
+  const { env, version, region } = getAppConfig();
+
+  return Response.json({
+    status: "ok",
+    commit: version,
+    env,
+    version,
+    region,
+  });
 }
