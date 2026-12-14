@@ -1,5 +1,5 @@
-import { config } from "@/lib/config";
+import { getAppConfig } from "@/lib/config";
 
 export function GET() {
-  return Response.json({ status: "ok", commit: config.commit });
+  return Response.json({ status: "ok", commit: getAppConfig().version });
 }
