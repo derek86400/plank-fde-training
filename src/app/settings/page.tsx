@@ -14,7 +14,7 @@ import {
 import { getAppConfig } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Settings | WorkBot",
+  title: "Settings",
   description: "The environment and commit this WorkBot is running.",
 };
 
