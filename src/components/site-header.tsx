@@ -3,6 +3,7 @@ import Link from "next/link";
 const links = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#teams", label: "Teams" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function SiteHeader() {
@@ -15,7 +16,7 @@ export function SiteHeader() {
         >
           WorkBot
         </Link>
-        <nav aria-label="Main" className="flex gap-5 text-sm sm:gap-7">
+        <nav aria-label="Main" className="flex gap-4 text-sm sm:gap-7">
           {links.map((link) => (
             <Link
               key={link.href}
