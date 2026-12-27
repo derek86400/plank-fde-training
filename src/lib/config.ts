@@ -2,17 +2,23 @@
 
 export interface AppConfig {
   env: string;
+  commit: string;
   version: string;
   region: string;
 }
 
 export function getAppConfig(): AppConfig {
+  // Vercel sets the VERCEL_* variables. The fallbacks cover a local machine.
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local";
+
   return {
-    env: process.env.APP_ENV || process.env.NODE_ENV || "development",
-    version:
-      process.env.APP_VERSION ||
-      process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ||
-      "local",
+    env:
+      process.env.APP_ENV ||
+      process.env.VERCEL_ENV ||
+      process.env.NODE_ENV ||
+      "development",
+    commit,
+    version: process.env.APP_VERSION || commit,
     region: process.env.VERCEL_REGION || "local",
   };
 }

@@ -20,7 +20,7 @@ const settings: {
     key: "env",
     label: "Environment",
     description: "Which copy of WorkBot this is.",
-    source: "APP_ENV, then NODE_ENV",
+    source: "APP_ENV, then VERCEL_ENV, then NODE_ENV",
   },
   {
     key: "version",
