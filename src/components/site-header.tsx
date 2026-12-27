@@ -1,17 +1,32 @@
 import Link from "next/link";
 
+const links = [
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#teams", label: "Teams" },
+];
+
 export function SiteHeader() {
   return (
-    <header className="flex items-center justify-between border-b px-6 py-4 sm:px-10">
-      <Link href="/" className="text-sm font-semibold tracking-tight">
-        WorkBot
-      </Link>
-      <Link
-        href="/settings"
-        className="text-muted-foreground hover:text-foreground text-sm"
-      >
-        Settings
-      </Link>
+    <header className="bg-carbon text-white">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <Link
+          href="/"
+          className="font-heading flex min-h-11 items-center text-lg font-bold tracking-tight"
+        >
+          WorkBot
+        </Link>
+        <nav aria-label="Main" className="flex gap-5 text-sm sm:gap-7">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }
