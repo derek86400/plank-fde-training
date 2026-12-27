@@ -2,26 +2,30 @@
 
 WorkBot is an enterprise workflow platform: an AI assistant and workflow engine for
 operations, finance and support teams. It is built day by day through Plank's AI FDE course.
-Today it is a single Next.js 16 app (App Router, TypeScript, Tailwind v4, shadcn/ui) deployed on Vercel.
+Today it is a single Next.js 16 app (App Router, TypeScript, Tailwind v4, shadcn/ui) deployed on Vercel,
+with a landing page, a read-only `/settings` page and `/api/health`.
 
 ## Commands
 
 - `pnpm dev`: local dev server
-- `pnpm check`: everything CI runs (ESLint with zero warnings, Prettier check, typegen + `tsc`, production build). Run it before every PR.
+- `pnpm check`: everything CI runs (ESLint with zero warnings, Prettier check, typegen + `tsc`, production build)
 - `pnpm format`: apply Prettier
-
-## Workflow
-
-- One branch per feature, small PRs, merged with `gh pr merge --merge`. Every merge to `main` deploys to production.
-- Keep commit messages short and honest. They are what the course verification reads.
 
 ## Conventions
 
-- Routes live in `src/app/`, shared UI in `src/components/`, and shadcn primitives in `src/components/ui/` (add them with `pnpm dlx shadcn@latest add <name>`).
-- Server Components by default. A Server Component renders on the server and sends no JavaScript to the browser. Add `"use client"` only for interactivity.
-- `src/lib/config.ts` is the only module that reads `process.env`. Everything else imports from it.
-- Cache Components is enabled. Read the bundled docs before using caching or dynamic APIs.
-- Use the `@/` import alias. No default exports except where Next.js requires them.
+Every change must follow these.
+
+- **Where files go:** routes in `src/app/`, shared UI in `src/components/`, shared non-UI code in `src/lib/`. shadcn primitives go in `src/components/ui/`; add them with `pnpm dlx shadcn@latest add <name>`.
+- **Server Components by default:** a Server Component renders on the server and sends no JavaScript to the browser. Add `"use client"` only to a component that needs interactivity, and keep that component small.
+- **One module reads `process.env`:** `src/lib/config.ts`. Everything else imports from it.
+- **Caching:** Cache Components is enabled. Read the bundled docs before using caching or request-time APIs.
+- **Imports and exports:** use the `@/` alias. No default exports except where Next.js requires them.
+
+## Workflow
+
+- One branch per feature and small PRs. Run `pnpm check` before opening one.
+- Merge with `gh pr merge --merge`. Every merge to `main` deploys to production.
+- Keep commit messages short and honest. They are what the course verification reads.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
