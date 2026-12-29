@@ -22,10 +22,12 @@ export const createRequestSchema = requestSchema.extend({
   priority: z.enum(PRIORITIES).optional(),
 });
 
+export const statusSchema = z.enum(STATUSES);
+
 export const workRequestSchema = requestSchema.extend({
   id: z.string().min(1),
   createdAt: z.string().min(1),
-  status: z.enum(STATUSES),
+  status: statusSchema,
 });
 
 export type Request = z.infer<typeof requestSchema>;
@@ -71,6 +73,27 @@ export async function createRequest(
 export async function listRequests(): Promise<WorkRequest[]> {
   await io();
   return [...getRequestStore()];
+}
+
+export async function updateRequestStatus(
+  id: string,
+  status: RequestStatus,
+): Promise<WorkRequest | undefined> {
+  await io();
+  const nextStatus = statusSchema.parse(status);
+  const store = getRequestStore();
+  const index = store.findIndex((request) => request.id === id);
+
+  if (index === -1) {
+    return undefined;
+  }
+
+  const updated = workRequestSchema.parse({
+    ...store[index],
+    status: nextStatus,
+  });
+  store[index] = updated;
+  return updated;
 }
 
 export function countRequestsByStatus(
