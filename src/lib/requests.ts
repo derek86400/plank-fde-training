@@ -89,7 +89,11 @@ export function countRequestsByStatus(
   return counts;
 }
 
+export function findRequest(id: string): WorkRequest | undefined {
+  return getRequestStore().find((request) => request.id === id);
+}
+
 export async function getRequest(id: string): Promise<WorkRequest | undefined> {
   await io();
-  return getRequestStore().find((request) => request.id === id);
+  return findRequest(id);
 }

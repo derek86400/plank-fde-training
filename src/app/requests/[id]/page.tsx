@@ -11,10 +11,16 @@ import {
 import { SiteHeader } from "@/components/site-header";
 import { getRequest } from "@/lib/requests";
 
-export const metadata: Metadata = {
-  title: "Request",
-  description: "A request filed with WorkBot.",
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/requests/[id]">): Promise<Metadata> {
+  const request = await getRequest((await params).id);
+  if (!request) notFound();
+  return {
+    title: request.title,
+    description: request.details,
+  };
+}
 
 const createdFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "full",
