@@ -3,10 +3,11 @@ import { expect, test } from "vitest";
 
 import { SiteHeader } from "@/components/site-header";
 
-test("SiteHeader links WorkBot home and to settings", () => {
+test("SiteHeader links WorkBot home, requests, and settings", () => {
   const markup = renderToStaticMarkup(<SiteHeader />);
 
   expect(markup).toContain("WorkBot");
   expect(markup).toContain('href="/"');
+  expect(markup).toContain('href="/requests"');
   expect(markup).toContain('href="/settings"');
 });

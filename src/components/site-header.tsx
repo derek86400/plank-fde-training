@@ -10,12 +10,20 @@ export function SiteHeader() {
         >
           WorkBot
         </Link>
-        <Link
-          href="/settings"
-          className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
-        >
-          Settings
-        </Link>
+        <nav className="flex items-center gap-4">
+          <Link
+            href="/requests"
+            className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          >
+            Requests
+          </Link>
+          <Link
+            href="/settings"
+            className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          >
+            Settings
+          </Link>
+        </nav>
       </div>
     </header>
   );
