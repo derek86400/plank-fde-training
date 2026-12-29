@@ -29,11 +29,11 @@ Runs 4 inline commands, shell commands that Claude Code runs before the model re
 
 Reply with a pass or fail table and a verdict, nothing else.
 
-| Check | Result |
-| --- | --- |
-| typecheck | pass if EXIT:0, otherwise fail |
-| test | pass if EXIT:0, otherwise fail |
-| console.log | pass if grep printed no matches, otherwise fail |
-| env | pass if the report is `none missing`, otherwise fail |
+| Check       | Result                                               |
+| ----------- | ---------------------------------------------------- |
+| typecheck   | pass if EXIT:0, otherwise fail                       |
+| test        | pass if EXIT:0, otherwise fail                       |
+| console.log | pass if grep printed no matches, otherwise fail      |
+| env         | pass if the report is `none missing`, otherwise fail |
 
 Verdict: pass only when every check passed. Otherwise fail.
