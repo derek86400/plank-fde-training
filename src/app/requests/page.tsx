@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { RequestFilterLinks } from "@/components/request-filter-links";
 import {
   PriorityBadge,
   StatusBadge,
@@ -17,6 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  filterRequests,
+  parseRequestFilters,
+  type RequestFilters,
+} from "@/lib/request-filters";
 import { listRequests } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
@@ -36,10 +42,33 @@ function NewRequestButton() {
   );
 }
 
-async function RequestList() {
-  const requests = await listRequests();
+function NoMatches() {
+  return (
+    <div className="mt-8 rounded-xl border px-6 py-12 text-center">
+      <h2 className="font-heading text-xl font-bold">No matching requests</h2>
+      <p className="text-muted-foreground mt-2">
+        No requests match these filters.
+      </p>
+      <div className="mt-6 flex justify-center">
+        <Link
+          href="/requests"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-10 px-4 text-sm",
+          )}
+        >
+          Show all requests
+        </Link>
+      </div>
+    </div>
+  );
+}
 
-  if (requests.length === 0) {
+async function RequestList({ filters }: { filters: RequestFilters }) {
+  const allRequests = await listRequests();
+  const requests = filterRequests(allRequests, filters);
+
+  if (allRequests.length === 0) {
     return (
       <div className="mt-8 rounded-xl border px-6 py-12 text-center">
         <h2 className="font-heading text-xl font-bold">No requests yet</h2>
@@ -51,6 +80,10 @@ async function RequestList() {
         </div>
       </div>
     );
+  }
+
+  if (requests.length === 0) {
+    return <NoMatches />;
   }
 
   return (
@@ -92,7 +125,22 @@ async function RequestList() {
   );
 }
 
-export default function RequestsPage() {
+async function FilteredRequests({
+  searchParams,
+}: {
+  searchParams: PageProps<"/requests">["searchParams"];
+}) {
+  const filters = parseRequestFilters(await searchParams);
+
+  return (
+    <>
+      <RequestFilterLinks filters={filters} />
+      <RequestList filters={filters} />
+    </>
+  );
+}
+
+export default function RequestsPage({ searchParams }: PageProps<"/requests">) {
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
@@ -109,7 +157,7 @@ export default function RequestsPage() {
               <p className="text-muted-foreground mt-8">Loading requests…</p>
             }
           >
-            <RequestList />
+            <FilteredRequests searchParams={searchParams} />
           </Suspense>
         </div>
       </main>
