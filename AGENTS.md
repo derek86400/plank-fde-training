@@ -20,6 +20,7 @@ Every change must follow these.
 - **One module reads `process.env`:** `src/lib/config.ts`. Everything else imports from it.
 - **Caching:** Cache Components is enabled. Read the bundled docs before using caching or request-time APIs.
 - **Imports and exports:** use the `@/` alias. No default exports except where Next.js requires them.
+- **Folder instructions:** `src/app/api/CLAUDE.md` and `content/policies/CLAUDE.md` hold the rules for those folders.
 
 ## Workflow
 
