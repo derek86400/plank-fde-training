@@ -26,6 +26,7 @@ Every change must follow these.
 - One branch per feature and small PRs. Run `pnpm check` before opening one.
 - Merge with `gh pr merge --merge`. Every merge to `main` deploys to production.
 - Keep commit messages short and honest. They are what the course verification reads.
+- Skills: `/component`, `/api-route`, `/pre-deploy`, `/pr-review`. Reviewers: `bug-hunter`, `performance-reviewer`, `security-reviewer`. Hook: PostToolUse Prettier format after Edit|Write in `.claude/settings.json`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
