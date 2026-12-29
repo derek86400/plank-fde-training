@@ -1,0 +1,66 @@
+import { io } from "next/cache";
+import * as z from "zod";
+
+export const TEAMS = ["operations", "support", "finance"] as const;
+export const PRIORITIES = ["low", "normal", "high"] as const;
+
+export const requestSchema = z.object({
+  title: z.string().trim().min(1),
+  details: z.string().trim().min(1),
+  team: z.enum(TEAMS),
+  priority: z.enum(PRIORITIES),
+});
+
+export const createRequestSchema = requestSchema.extend({
+  priority: z.enum(PRIORITIES).optional(),
+});
+
+export const workRequestSchema = requestSchema.extend({
+  id: z.string().min(1),
+  createdAt: z.string().min(1),
+  status: z.literal("open"),
+});
+
+export type Request = z.infer<typeof requestSchema>;
+export type CreateRequestInput = z.input<typeof createRequestSchema>;
+export type WorkRequest = z.infer<typeof workRequestSchema>;
+
+const REQUESTS_KEY = "workbotRequests";
+
+type RequestsGlobal = typeof globalThis & {
+  [REQUESTS_KEY]?: WorkRequest[];
+};
+
+function getRequestStore(): WorkRequest[] {
+  const globalStore = globalThis as RequestsGlobal;
+  globalStore[REQUESTS_KEY] ??= [];
+  return globalStore[REQUESTS_KEY];
+}
+
+export function resetRequests(): void {
+  getRequestStore().length = 0;
+}
+
+export async function createRequest(
+  input: CreateRequestInput,
+): Promise<WorkRequest> {
+  await io();
+  const parsed = createRequestSchema.parse(input);
+  const request = workRequestSchema.parse({
+    id: crypto.randomUUID(),
+    title: parsed.title,
+    details: parsed.details,
+    team: parsed.team,
+    priority: parsed.priority ?? "normal",
+    status: "open",
+    createdAt: new Date().toISOString(),
+  });
+
+  getRequestStore().unshift(request);
+  return request;
+}
+
+export async function listRequests(): Promise<WorkRequest[]> {
+  await io();
+  return [...getRequestStore()];
+}
