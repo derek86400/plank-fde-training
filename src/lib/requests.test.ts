@@ -8,8 +8,10 @@ import {
   listRequests,
   requestSchema,
   resetRequests,
+  updateRequestStatus,
   workRequestSchema,
   type Request,
+  type RequestStatus,
   type WorkRequest,
 } from "@/lib/requests";
 
@@ -148,4 +150,43 @@ test("getRequest returns undefined for an unknown id", async () => {
   });
 
   expect(await getRequest("no-such-id")).toBeUndefined();
+});
+
+test("updateRequestStatus sets the status and keeps the request's place", async () => {
+  const first = await createRequest({
+    title: "First request",
+    details: "Created first.",
+    team: "operations",
+  });
+  const second = await createRequest({
+    title: "Second request",
+    details: "Created second.",
+    team: "support",
+  });
+
+  const updated = await updateRequestStatus(first.id, "in_progress");
+
+  expect(updated).toEqual({ ...first, status: "in_progress" });
+  expect(await getRequest(first.id)).toEqual(updated);
+  expect((await listRequests()).map((request) => request.id)).toEqual([
+    second.id,
+    first.id,
+  ]);
+});
+
+test("updateRequestStatus returns undefined for an unknown id", async () => {
+  expect(await updateRequestStatus("missing", "done")).toBeUndefined();
+});
+
+test("updateRequestStatus rejects an invalid status", async () => {
+  const created = await createRequest({
+    title: "Order toner",
+    details: "The printer is out.",
+    team: "operations",
+  });
+
+  await expect(
+    updateRequestStatus(created.id, "archived" as RequestStatus),
+  ).rejects.toBeInstanceOf(z.ZodError);
+  expect((await getRequest(created.id))?.status).toBe("open");
 });

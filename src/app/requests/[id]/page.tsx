@@ -11,6 +11,8 @@ import {
 import { SiteHeader } from "@/components/site-header";
 import { getRequest } from "@/lib/requests";
 
+import { StatusButtons } from "./status-buttons";
+
 export const metadata: Metadata = {
   title: "Request",
   description: "A request filed with WorkBot.",
@@ -48,6 +50,7 @@ async function RequestDetail({ id }: { id: string }) {
       <p className="mt-8 max-w-3xl text-lg leading-relaxed break-words whitespace-pre-wrap">
         {request.details}
       </p>
+      <StatusButtons id={request.id} current={request.status} />
     </article>
   );
 }
