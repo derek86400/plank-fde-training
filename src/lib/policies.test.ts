@@ -22,10 +22,11 @@ updated: 2026-11-18
 test("every policy file in content/policies is valid", () => {
   const policies = getPolicies();
 
-  expect(policies).toHaveLength(8);
-  expect(new Set(policies.map((p) => p.slug)).size).toBe(8);
+  expect(policies).toHaveLength(9);
+  expect(new Set(policies.map((p) => p.slug)).size).toBe(9);
   expect(getPolicy("expenses")?.ownerTeam).toBe("Finance");
   expect(getPolicy("travel")?.title).toBe("Travel");
+  expect(getPolicy("learning")?.ownerTeam).toBe("People");
   expect(getPolicy("no-such-policy")).toBeUndefined();
 });
 
