@@ -4,6 +4,7 @@ import * as z from "zod";
 import {
   countRequestsByStatus,
   createRequest,
+  getRequest,
   listRequests,
   requestSchema,
   resetRequests,
@@ -127,4 +128,24 @@ test("countRequestsByStatus counts each status", async () => {
     in_progress: 1,
     done: 1,
   });
+});
+
+test("getRequest finds a created request by id", async () => {
+  const created = await createRequest({
+    title: "Order new badges",
+    details: "Three new starters next week.",
+    team: "operations",
+  });
+
+  expect(await getRequest(created.id)).toEqual(created);
+});
+
+test("getRequest returns undefined for an unknown id", async () => {
+  await createRequest({
+    title: "Order new badges",
+    details: "Three new starters next week.",
+    team: "operations",
+  });
+
+  expect(await getRequest("no-such-id")).toBeUndefined();
 });

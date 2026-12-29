@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import {
+  PriorityBadge,
+  StatusBadge,
+  TeamBadge,
+} from "@/components/request-badges";
 import { SiteHeader } from "@/components/site-header";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
@@ -13,17 +17,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { listRequests, STATUS_LABELS, type WorkRequest } from "@/lib/requests";
+import { listRequests } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Requests",
   description: "Every request filed with WorkBot, newest first.",
 };
-
-function label(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 function NewRequestButton() {
   return (
@@ -33,14 +33,6 @@ function NewRequestButton() {
     >
       New request
     </Link>
-  );
-}
-
-function PriorityBadge({ priority }: { priority: WorkRequest["priority"] }) {
-  return (
-    <Badge variant={priority === "high" ? "destructive" : "outline"}>
-      {label(priority)}
-    </Badge>
   );
 }
 
@@ -76,14 +68,21 @@ async function RequestList() {
           {requests.map((request) => (
             <TableRow key={request.id}>
               <TableCell className="font-medium whitespace-normal">
-                {request.title}
+                <Link
+                  href={`/requests/${encodeURIComponent(request.id)}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {request.title}
+                </Link>
               </TableCell>
-              <TableCell>{label(request.team)}</TableCell>
+              <TableCell>
+                <TeamBadge team={request.team} />
+              </TableCell>
               <TableCell>
                 <PriorityBadge priority={request.priority} />
               </TableCell>
               <TableCell>
-                <Badge>{STATUS_LABELS[request.status]}</Badge>
+                <StatusBadge status={request.status} />
               </TableCell>
             </TableRow>
           ))}
