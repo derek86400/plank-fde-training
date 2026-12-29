@@ -18,6 +18,12 @@ export function SiteHeader() {
             Requests
           </Link>
           <Link
+            href="/policies"
+            className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          >
+            Policies
+          </Link>
+          <Link
             href="/admin"
             className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
           >
