@@ -18,10 +18,10 @@ export function SiteHeader() {
             Requests
           </Link>
           <Link
-            href="/settings"
+            href="/admin"
             className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
           >
-            Settings
+            Admin
           </Link>
         </nav>
       </div>
