@@ -8,7 +8,7 @@ with a landing page, a read-only `/settings` page and `/api/health`.
 ## Commands
 
 - `pnpm dev`: local dev server
-- `pnpm check`: everything CI runs (ESLint with zero warnings, Prettier check, typegen + `tsc`, production build)
+- `pnpm check`: everything CI runs (ESLint with zero warnings, Prettier check, typegen + `tsc`, Vitest, production build)
 - `pnpm format`: apply Prettier
 
 ## Conventions
