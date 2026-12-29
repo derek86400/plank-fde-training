@@ -1,3 +1,20 @@
+# WorkBot site
+
+This app is the public WorkBot website. It explains the product in one sentence and lists three capabilities. It runs on port 3001.
+
+It is not the WorkBot application. Requests, request status, filters, admin, policies, and APIs live in the main app at the repository root, not here.
+
+## Commands
+
+- `pnpm dev`: local dev server on port 3001
+- `pnpm check`: lint and production build
+
+## Conventions
+
+- Routes go in `src/app/`.
+- Pages and layouts are Server Components unless they need interactivity.
+- Use the `@/` alias. Default exports are only for files Next.js requires them on.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
