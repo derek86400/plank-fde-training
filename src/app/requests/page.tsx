@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { listRequests, type WorkRequest } from "@/lib/requests";
+import { listRequests, STATUS_LABELS, type WorkRequest } from "@/lib/requests";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -83,7 +83,7 @@ async function RequestList() {
                 <PriorityBadge priority={request.priority} />
               </TableCell>
               <TableCell>
-                <Badge>{label(request.status)}</Badge>
+                <Badge>{STATUS_LABELS[request.status]}</Badge>
               </TableCell>
             </TableRow>
           ))}

@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import * as z from "zod";
 
 import {
+  countRequestsByStatus,
   createRequest,
   listRequests,
   requestSchema,
@@ -94,4 +95,36 @@ test("listRequests returns every request newest first from globalThis", async ()
 
   expect(listed.map((request) => request.id)).toEqual([second.id, first.id]);
   expect(shared?.map((request) => request.id)).toEqual([second.id, first.id]);
+});
+
+test("countRequestsByStatus returns 0 for every status when there are no requests", () => {
+  expect(countRequestsByStatus([])).toEqual({
+    open: 0,
+    in_progress: 0,
+    done: 0,
+  });
+});
+
+test("countRequestsByStatus counts each status", async () => {
+  const open = await createRequest({
+    title: "Open request",
+    details: "Still waiting.",
+    team: "operations",
+  });
+  const inProgress = workRequestSchema.parse({
+    ...open,
+    id: "in-progress-1",
+    status: "in_progress",
+  });
+  const done = workRequestSchema.parse({
+    ...open,
+    id: "done-1",
+    status: "done",
+  });
+
+  expect(countRequestsByStatus([open, inProgress, done, open])).toEqual({
+    open: 2,
+    in_progress: 1,
+    done: 1,
+  });
 });
