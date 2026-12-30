@@ -10,8 +10,8 @@ function fakeProvider(): Provider {
   return {
     name: "anthropic",
     models: ANTHROPIC_MODELS,
-    async stream(_completion, onText) {
-      onText("ok");
+    async stream(_completion, events) {
+      events.text("ok");
       return { inputTokens: 10, outputTokens: 4 };
     },
   };

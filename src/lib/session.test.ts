@@ -11,8 +11,8 @@ import { Session } from "@/lib/session";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
 function fakeProvider(
-  stream: Provider["stream"] = async (_completion, onText) => {
-    onText("ok");
+  stream: Provider["stream"] = async (_completion, events) => {
+    events.text("ok");
     return { inputTokens: 1, outputTokens: 1 };
   },
 ): Provider {
@@ -49,14 +49,14 @@ test("send streams one reply and keeps both messages for the next turn", async (
   const seen: Completion[] = [];
   const replies = ["Hello", "Still here"];
   const session = new Session({
-    provider: fakeProvider(async (completion, onText) => {
+    provider: fakeProvider(async (completion, events) => {
       seen.push({
         ...completion,
         messages: completion.messages.map((message) => ({ ...message })),
       });
       const reply = replies[seen.length - 1] ?? "";
-      onText(reply.slice(0, 2));
-      onText(reply.slice(2));
+      events.text(reply.slice(0, 2));
+      events.text(reply.slice(2));
       return { inputTokens: 8, outputTokens: 3 } satisfies Usage;
     }),
     system: "Answer in one word.",
@@ -111,13 +111,13 @@ test("send streams one reply and keeps both messages for the next turn", async (
 test("a turn that fails leaves nothing in the history", async () => {
   let calls = 0;
   const session = new Session({
-    provider: fakeProvider(async (_completion, onText) => {
+    provider: fakeProvider(async (_completion, events) => {
       calls += 1;
       if (calls === 1) {
-        onText("Hello");
+        events.text("Hello");
         return { inputTokens: 4, outputTokens: 2 };
       }
-      onText("par");
+      events.text("par");
       throw new Error("provider failed");
     }),
   });
@@ -144,8 +144,8 @@ test("a turn that fails leaves nothing in the history", async () => {
 
 test("a first turn that fails leaves the history empty", async () => {
   const session = new Session({
-    provider: fakeProvider(async (_completion, onText) => {
-      onText("par");
+    provider: fakeProvider(async (_completion, events) => {
+      events.text("par");
       throw new Error("provider failed");
     }),
   });
@@ -164,23 +164,23 @@ test("a first turn that fails leaves the history empty", async () => {
 
 test("use switches the provider and model without clearing the conversation", async () => {
   const seen: Completion[] = [];
-  const anthropic = fakeProvider(async (completion, onText) => {
+  const anthropic = fakeProvider(async (completion, events) => {
     seen.push({
       ...completion,
       messages: completion.messages.map((message) => ({ ...message })),
     });
-    onText("from anthropic");
+    events.text("from anthropic");
     return { inputTokens: 5, outputTokens: 2 };
   });
   const openai: Provider = {
     name: "openai",
     models: OPENAI_MODELS,
-    async stream(completion, onText) {
+    async stream(completion, events) {
       seen.push({
         ...completion,
         messages: completion.messages.map((message) => ({ ...message })),
       });
-      onText("from openai");
+      events.text("from openai");
       return { inputTokens: 6, outputTokens: 3 };
     },
   };
@@ -205,15 +205,15 @@ test("use switches the provider and model without clearing the conversation", as
 });
 
 test("cost prices each turn by the model that answered it", async () => {
-  const anthropic = fakeProvider(async (_completion, onText) => {
-    onText("one");
+  const anthropic = fakeProvider(async (_completion, events) => {
+    events.text("one");
     return { inputTokens: 1_000_000, outputTokens: 500_000 };
   });
   const openai: Provider = {
     name: "openai",
     models: OPENAI_MODELS,
-    async stream(_completion, onText) {
-      onText("two");
+    async stream(_completion, events) {
+      events.text("two");
       return { inputTokens: 1_000_000, outputTokens: 1_000_000 };
     },
   };
@@ -238,8 +238,8 @@ test("cost prices each turn by the model that answered it", async () => {
 
 test("cost names a model that has no published price", async () => {
   const session = new Session({
-    provider: fakeProvider(async (_completion, onText) => {
-      onText("ok");
+    provider: fakeProvider(async (_completion, events) => {
+      events.text("ok");
       return { inputTokens: 10, outputTokens: 4 };
     }),
     model: "custom-unlisted",

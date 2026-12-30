@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 
 import { getAnthropicApiKey, getOpenAiApiKey } from "@/lib/config";
+import type { Tool } from "@/lib/tools";
 
 export type TokenPrice = {
   input: number;
@@ -30,6 +31,7 @@ export type Completion = {
   maxTokens: number;
   temperature?: number;
   effort?: Effort;
+  tools?: readonly Tool[];
 };
 
 export type Usage = {
@@ -37,13 +39,22 @@ export type Usage = {
   outputTokens: number;
 };
 
+export type ToolCall = {
+  name: string;
+  input: unknown;
+  result: string;
+  failed: boolean;
+};
+
+export type StreamEvents = {
+  text(delta: string): void;
+  tool(call: ToolCall): void;
+};
+
 export type Provider = {
   name: string;
   models: readonly Model[];
-  stream(
-    completion: Completion,
-    onText: (text: string) => void,
-  ): Promise<Usage>;
+  stream(completion: Completion, events: StreamEvents): Promise<Usage>;
 };
 
 // Haiku 5.5 publishes a higher rate above 100,000 input tokens. This list
@@ -82,7 +93,7 @@ export function anthropic(options: ProviderOptions = {}): Provider {
   return {
     name: "anthropic",
     models: ANTHROPIC_MODELS,
-    async stream(completion, onText) {
+    async stream(completion, events) {
       // Build the SDK client on the first request so a missing key fails here,
       // not when the provider is chosen.
       client ??= new Anthropic({
@@ -103,7 +114,9 @@ export function anthropic(options: ProviderOptions = {}): Provider {
         ...(effort ? { output_config: { effort } } : {}),
       });
 
-      stream.on("text", onText);
+      stream.on("text", (delta) => {
+        events.text(delta);
+      });
       const message = await stream.finalMessage();
       return {
         inputTokens: message.usage.input_tokens,
@@ -119,7 +132,7 @@ export function openai(options: ProviderOptions = {}): Provider {
   return {
     name: "openai",
     models: OPENAI_MODELS,
-    async stream(completion, onText) {
+    async stream(completion, events) {
       client ??= new OpenAI({
         apiKey: getOpenAiApiKey() ?? null,
         maxRetries: MAX_RETRIES,
@@ -146,7 +159,7 @@ export function openai(options: ProviderOptions = {}): Provider {
       let usage: Usage | undefined;
       for await (const event of stream) {
         if (event.type === "response.output_text.delta") {
-          onText(event.delta);
+          events.text(event.delta);
         } else if (
           event.type === "response.completed" ||
           event.type === "response.incomplete"

@@ -122,8 +122,11 @@ test("anthropic streams text deltas in order and reads usage from the final even
       maxTokens: 32,
       effort: "low",
     },
-    (text) => {
-      deltas.push(text);
+    {
+      text(text) {
+        deltas.push(text);
+      },
+      tool() {},
     },
   );
 
@@ -184,8 +187,11 @@ test("openai streams text deltas in order and reads usage from the final event",
       temperature: 0,
       effort: "low",
     },
-    (text) => {
-      deltas.push(text);
+    {
+      text(text) {
+        deltas.push(text);
+      },
+      tool() {},
     },
   );
 

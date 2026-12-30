@@ -75,9 +75,12 @@ export class Session {
       ...(this.effort ? { effort: this.effort } : {}),
     };
 
-    const usage = await this.provider.stream(completion, (delta) => {
-      chunks.push(delta);
-      onText(delta);
+    const usage = await this.provider.stream(completion, {
+      text(delta) {
+        chunks.push(delta);
+        onText(delta);
+      },
+      tool() {},
     });
 
     const assistant = chunks.join("");

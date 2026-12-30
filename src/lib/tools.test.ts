@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 
-import { tools } from "@/lib/tools";
+import { run, tool, tools } from "@/lib/tools";
+import * as z from "zod";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -38,4 +39,57 @@ test("each description says when to call the tool", () => {
   for (const item of registered) {
     expect(item.description).toMatch(/^Call it when|^Call it for/);
   }
+});
+
+test("run finds the tool, parses input, and returns its text", async () => {
+  await expect(
+    run(tools(), "calculator", { expression: "1234 * 5678" }),
+  ).resolves.toEqual({
+    name: "calculator",
+    input: { expression: "1234 * 5678" },
+    result: "7006652",
+    failed: false,
+  });
+});
+
+test("run returns error results for unknown tools, bad input, and failures", async () => {
+  const execute = vi.fn(() => {
+    throw new Error("Try a different value.");
+  });
+  const registry = [
+    tool({
+      name: "example",
+      description: "Call it when testing the shared run function.",
+      input: z.object({ value: z.string() }),
+      run: execute,
+    }),
+  ];
+
+  await expect(run(registry, "missing", { value: "one" })).resolves.toEqual({
+    name: "missing",
+    input: { value: "one" },
+    result: 'Unknown tool "missing". Choose one of: example.',
+    failed: true,
+  });
+  await expect(run(registry, "example", { value: 42 })).resolves.toMatchObject({
+    name: "example",
+    failed: true,
+    result: expect.stringContaining("Invalid input for example"),
+  });
+  expect(execute).not.toHaveBeenCalled();
+
+  await expect(run(registry, "example", '{"value":"one"}')).resolves.toEqual({
+    name: "example",
+    input: { value: "one" },
+    result: "Try a different value.",
+    failed: true,
+  });
+  expect(execute).toHaveBeenCalledWith({ value: "one" });
+
+  await expect(run(registry, "example", "{")).resolves.toEqual({
+    name: "example",
+    input: "{",
+    result: "Tool arguments must be a complete JSON object.",
+    failed: true,
+  });
 });

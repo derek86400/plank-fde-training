@@ -13,8 +13,11 @@ test("Haiku answers a live sky-color question and reports usage", async () => {
       ],
       maxTokens: 32,
     },
-    (text) => {
-      chunks.push(text);
+    {
+      text(text) {
+        chunks.push(text);
+      },
+      tool() {},
     },
   );
 

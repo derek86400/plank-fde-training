@@ -1,4 +1,4 @@
-// Tools a model can call. The loop parses input with the schema before run.
+// Tools a model can call. The shared run function parses input before any tool runs.
 
 import * as z from "zod";
 
@@ -88,4 +88,65 @@ export function tools(): Tool[] {
     registered.push(webSearchTool(braveKey));
   }
   return registered;
+}
+
+export type ToolResult = {
+  name: string;
+  input: unknown;
+  result: string;
+  failed: boolean;
+};
+
+export async function run(
+  registry: readonly Tool[],
+  name: string,
+  rawInput: unknown,
+): Promise<ToolResult> {
+  let input: unknown = rawInput;
+
+  try {
+    input = decodeInput(rawInput);
+    const definition = registry.find((item) => item.name === name);
+    if (!definition) {
+      const available = registry.map((item) => item.name).join(", ");
+      throw new Error(
+        available
+          ? `Unknown tool "${name}". Choose one of: ${available}.`
+          : `Unknown tool "${name}". No tools are available.`,
+      );
+    }
+
+    const parsed = definition.input.safeParse(input);
+    if (!parsed.success) {
+      throw new Error(
+        `Invalid input for ${name}. ${z.prettifyError(parsed.error)}`,
+      );
+    }
+
+    const result = await definition.run(parsed.data);
+    return { name, input: parsed.data, result, failed: false };
+  } catch (error) {
+    return {
+      name,
+      input,
+      result: errorMessage(error),
+      failed: true,
+    };
+  }
+}
+
+function decodeInput(rawInput: unknown): unknown {
+  if (typeof rawInput !== "string") {
+    return rawInput;
+  }
+
+  try {
+    return JSON.parse(rawInput) as unknown;
+  } catch {
+    throw new Error("Tool arguments must be a complete JSON object.");
+  }
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
