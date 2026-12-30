@@ -108,5 +108,8 @@ test("database MCP tools and the tables resource read the requests table", async
   const tables = await client.readResource({ uri: "db://tables" });
   const first = tables.contents[0];
   const text = first && "text" in first ? first.text : "";
-  expect(JSON.parse(text)).toEqual([{ table_name: "requests" }]);
+  expect(JSON.parse(text)).toEqual([
+    { table_name: "notes" },
+    { table_name: "requests" },
+  ]);
 });

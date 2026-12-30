@@ -9,4 +9,9 @@ export const schema = [
     created_at text NOT NULL
   )`,
   `ALTER TABLE requests ADD COLUMN IF NOT EXISTS created_seq bigserial`,
+  `CREATE TABLE IF NOT EXISTS notes (
+    id text PRIMARY KEY,
+    text text NOT NULL,
+    created_at text NOT NULL
+  )`,
 ];

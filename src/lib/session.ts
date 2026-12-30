@@ -8,9 +8,12 @@ import {
   type Message,
   type Provider,
   type TokenPrice,
+  type ToolCall,
   type Usage,
 } from "@/lib/providers";
+import { research, type ResearchEvents } from "@/lib/research";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
+import { tools } from "@/lib/tools";
 
 const DEFAULT_MAX_TOKENS = 1024;
 const TOKENS_PER_MILLION = 1_000_000;
@@ -58,7 +61,11 @@ export class Session {
     this.effort = options.effort;
   }
 
-  async send(text: string, onText: (text: string) => void): Promise<Usage> {
+  async send(
+    text: string,
+    onText: (text: string) => void,
+    onTool?: (call: ToolCall) => void,
+  ): Promise<Usage> {
     const pending: Message[] = [
       ...this.messages,
       { role: "user", content: text },
@@ -69,15 +76,21 @@ export class Session {
       system: this.system,
       messages: pending,
       maxTokens: this.maxTokens,
+      tools: tools(),
       ...(this.temperature !== undefined
         ? { temperature: this.temperature }
         : {}),
       ...(this.effort ? { effort: this.effort } : {}),
     };
 
-    const usage = await this.provider.stream(completion, (delta) => {
-      chunks.push(delta);
-      onText(delta);
+    const usage = await this.provider.stream(completion, {
+      text(delta) {
+        chunks.push(delta);
+        onText(delta);
+      },
+      tool(call) {
+        onTool?.(call);
+      },
     });
 
     const assistant = chunks.join("");
@@ -98,6 +111,31 @@ export class Session {
   use(provider: Provider, model: string): void {
     this.provider = provider;
     this.model = model;
+  }
+
+  record(model: string, usage: Usage): void {
+    this.turns.push({
+      user: "",
+      assistant: "",
+      model,
+      usage,
+      pricePerMillion: priceFor(this.provider, model),
+    });
+  }
+
+  async research(question: string, on: ResearchEvents): Promise<string> {
+    return research(question, this.provider, {
+      step(message) {
+        on.step(message);
+      },
+      text(delta) {
+        on.text(delta);
+      },
+      spend: (model, usage) => {
+        this.record(model, usage);
+        on.spend(model, usage);
+      },
+    });
   }
 
   cost(): SessionCost {

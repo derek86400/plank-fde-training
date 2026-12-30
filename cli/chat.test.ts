@@ -4,14 +4,14 @@ import { ANTHROPIC_MODELS, type Provider } from "@/lib/providers";
 import { Session } from "@/lib/session";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
-import { handleChatLine, parseChatFlags } from "./chat";
+import { formatToolCall, handleChatLine, parseChatFlags } from "./chat";
 
 function fakeProvider(): Provider {
   return {
     name: "anthropic",
     models: ANTHROPIC_MODELS,
-    async stream(_completion, onText) {
-      onText("ok");
+    async stream(_completion, events) {
+      events.text("ok");
       return { inputTokens: 10, outputTokens: 4 };
     },
   };
@@ -65,6 +65,7 @@ test("/help lists the commands and /exit leaves the chat", () => {
   expect(handleChatLine(session, "/help").output).toContain("/model");
   expect(handleChatLine(session, "/help").output).toContain("/system");
   expect(handleChatLine(session, "/help").output).toContain("/cost");
+  expect(handleChatLine(session, "/help").output).toContain("/research");
   expect(handleChatLine(session, "/help").output).toContain("/exit");
   expect(handleChatLine(session, "/exit")).toEqual({ exit: true });
 });
@@ -108,9 +109,36 @@ test("/cost reports tokens and dollars", async () => {
   );
 });
 
+test("/research needs a question and otherwise starts the chain", () => {
+  const session = new Session({ provider: fakeProvider() });
+
+  expect(handleChatLine(session, "/research").output).toBe(
+    "Usage: /research <question>",
+  );
+  expect(
+    handleChatLine(
+      session,
+      "/research How much can a support agent refund without approval?",
+    ),
+  ).toEqual({
+    research: "How much can a support agent refund without approval?",
+  });
+});
+
 test("a plain line is sent to the model", () => {
   const session = new Session({ provider: fakeProvider() });
   expect(handleChatLine(session, "What is the leave policy?")).toEqual({
     send: "What is the leave policy?",
   });
+});
+
+test("a tool call is shown with its input", () => {
+  expect(
+    formatToolCall({
+      name: "calculator",
+      input: { expression: "1234 * 5678" },
+      result: "7006652",
+      failed: false,
+    }),
+  ).toContain('calculator {"expression":"1234 * 5678"}');
 });
