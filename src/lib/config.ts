@@ -22,3 +22,8 @@ export function getAppConfig(): AppConfig {
     region: process.env.VERCEL_REGION || "local",
   };
 }
+
+export function getDatabaseUrl(): string | undefined {
+  const url = process.env.DATABASE_URL?.trim();
+  return url ? url : undefined;
+}
