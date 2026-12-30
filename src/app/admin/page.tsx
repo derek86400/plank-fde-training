@@ -17,13 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  countRequestsByStatus,
-  listRequests,
-  STATUS_LABELS,
-  STATUSES,
-  type WorkRequest,
-} from "@/lib/requests";
+import { STATUS_LABELS, STATUSES, type WorkRequest } from "@/lib/request-model";
+import { countRequestsByStatus, listRequests } from "@/lib/requests";
 
 export const metadata: Metadata = {
   title: "Overview",

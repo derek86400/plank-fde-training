@@ -22,3 +22,23 @@ export function getAppConfig(): AppConfig {
     region: process.env.VERCEL_REGION || "local",
   };
 }
+
+export function getDatabaseUrl(): string | undefined {
+  const url = process.env.DATABASE_URL?.trim();
+  return url ? url : undefined;
+}
+
+export function getPosthogKey(): string | undefined {
+  const key = process.env.POSTHOG_KEY?.trim();
+  return key ? key : undefined;
+}
+
+export function getPosthogProjectId(): string | undefined {
+  const id = process.env.POSTHOG_PROJECT_ID?.trim();
+  return id ? id : undefined;
+}
+
+export function getPosthogPersonalKey(): string | undefined {
+  const key = process.env.POSTHOG_PERSONAL_KEY?.trim();
+  return key ? key : undefined;
+}

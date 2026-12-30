@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { requestsHref, type RequestFilters } from "@/lib/request-filters";
-import { STATUS_LABELS, STATUSES, TEAMS } from "@/lib/requests";
+import { STATUS_LABELS, STATUSES, TEAMS } from "@/lib/request-model";
 import { cn } from "@/lib/utils";
 
 const TEAM_LABELS = {

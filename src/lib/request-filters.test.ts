@@ -5,7 +5,7 @@ import {
   parseRequestFilters,
   requestsHref,
 } from "@/lib/request-filters";
-import type { WorkRequest } from "@/lib/requests";
+import type { WorkRequest } from "@/lib/request-model";
 
 function request(overrides: Partial<WorkRequest>): WorkRequest {
   return {

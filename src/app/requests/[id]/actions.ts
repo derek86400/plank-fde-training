@@ -3,7 +3,9 @@
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 
-import { statusSchema, updateRequestStatus } from "@/lib/requests";
+import { track } from "@/lib/analytics";
+import { statusSchema } from "@/lib/request-model";
+import { updateRequest } from "@/lib/requests";
 
 export async function changeStatus(
   id: string,
@@ -15,11 +17,15 @@ export async function changeStatus(
     throw new Error("Invalid status");
   }
 
-  const updated = await updateRequestStatus(id, status.data);
+  const updated = await updateRequest(id, status.data);
 
   if (!updated) {
     notFound();
   }
 
+  await track("status_changed", {
+    requestId: updated.id,
+    team: updated.team,
+  });
   refresh();
 }

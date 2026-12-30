@@ -9,6 +9,7 @@ import {
   TeamBadge,
 } from "@/components/request-badges";
 import { SiteHeader } from "@/components/site-header";
+import { track } from "@/lib/analytics";
 import { getRequest } from "@/lib/requests";
 
 import { StatusButtons } from "./status-buttons";
@@ -30,6 +31,11 @@ async function RequestDetail({ id }: { id: string }) {
   if (!request) {
     notFound();
   }
+
+  await track("request_viewed", {
+    requestId: request.id,
+    team: request.team,
+  });
 
   return (
     <article>

@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { STATUS_LABELS, type WorkRequest } from "@/lib/requests";
+import { STATUS_LABELS, type WorkRequest } from "@/lib/request-model";
 
 function label(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);

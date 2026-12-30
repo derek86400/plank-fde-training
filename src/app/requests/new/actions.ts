@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
-import { createRequest, createRequestSchema } from "@/lib/requests";
+import { track } from "@/lib/analytics";
+import { createRequestSchema } from "@/lib/request-model";
+import { createRequest } from "@/lib/requests";
 
 export type RequestFormValues = {
   title: string;
@@ -54,6 +56,10 @@ export async function submitRequest(
     };
   }
 
-  await createRequest(parsed.data);
+  const request = await createRequest(parsed.data);
+  await track("request_submitted", {
+    requestId: request.id,
+    team: request.team,
+  });
   redirect("/requests");
 }

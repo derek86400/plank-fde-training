@@ -11,4 +11,9 @@ export default defineConfig({
       "@": path.resolve(root, "src"),
     },
   },
+  test: {
+    env: {
+      DATABASE_URL: "memory://",
+    },
+  },
 });

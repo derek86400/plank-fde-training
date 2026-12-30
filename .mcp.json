@@ -2,6 +2,14 @@
   "mcpServers": {
     "linear": { "type": "http", "url": "https://mcp.linear.app/mcp" },
     "github": { "type": "http", "url": "https://api.githubcopilot.com/mcp/" },
-    "figma": { "type": "http", "url": "https://mcp.figma.com/mcp" }
+    "figma": { "type": "http", "url": "https://mcp.figma.com/mcp" },
+    "database": {
+      "command": "pnpm",
+      "args": ["exec", "tsx", "mcp/database.ts"]
+    },
+    "posthog": {
+      "command": "pnpm",
+      "args": ["exec", "tsx", "mcp/posthog.ts"]
+    }
   }
 }

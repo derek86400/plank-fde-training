@@ -2,21 +2,22 @@ import { beforeEach, expect, test } from "vitest";
 import * as z from "zod";
 
 import {
+  requestSchema,
+  workRequestSchema,
+  type Request,
+  type RequestStatus,
+} from "@/lib/request-model";
+import {
   countRequestsByStatus,
   createRequest,
   getRequest,
   listRequests,
-  requestSchema,
   resetRequests,
-  updateRequestStatus,
-  workRequestSchema,
-  type Request,
-  type RequestStatus,
-  type WorkRequest,
+  updateRequest,
 } from "@/lib/requests";
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
 });
 
 test("a request with title, details, team and priority passes the schema", () => {
@@ -75,7 +76,7 @@ test("createRequest fills id, createdAt, open status and normal priority", async
   expect(workRequestSchema.parse(created)).toEqual(created);
 });
 
-test("listRequests returns every request newest first from globalThis", async () => {
+test("listRequests returns every request newest first", async () => {
   const first = await createRequest({
     title: "First request",
     details: "Created first.",
@@ -90,14 +91,11 @@ test("listRequests returns every request newest first from globalThis", async ()
   });
 
   const listed = await listRequests();
-  const shared = (
-    globalThis as typeof globalThis & {
-      workbotRequests?: WorkRequest[];
-    }
-  ).workbotRequests;
 
   expect(listed.map((request) => request.id)).toEqual([second.id, first.id]);
-  expect(shared?.map((request) => request.id)).toEqual([second.id, first.id]);
+  for (const request of listed) {
+    expect(workRequestSchema.parse(request)).toEqual(request);
+  }
 });
 
 test("countRequestsByStatus returns 0 for every status when there are no requests", () => {
@@ -152,7 +150,7 @@ test("getRequest returns undefined for an unknown id", async () => {
   expect(await getRequest("no-such-id")).toBeUndefined();
 });
 
-test("updateRequestStatus sets the status and keeps the request's place", async () => {
+test("updateRequest sets the status and keeps the request's place", async () => {
   const first = await createRequest({
     title: "First request",
     details: "Created first.",
@@ -164,7 +162,7 @@ test("updateRequestStatus sets the status and keeps the request's place", async 
     team: "support",
   });
 
-  const updated = await updateRequestStatus(first.id, "in_progress");
+  const updated = await updateRequest(first.id, "in_progress");
 
   expect(updated).toEqual({ ...first, status: "in_progress" });
   expect(await getRequest(first.id)).toEqual(updated);
@@ -174,11 +172,11 @@ test("updateRequestStatus sets the status and keeps the request's place", async 
   ]);
 });
 
-test("updateRequestStatus returns undefined for an unknown id", async () => {
-  expect(await updateRequestStatus("missing", "done")).toBeUndefined();
+test("updateRequest returns undefined for an unknown id", async () => {
+  expect(await updateRequest("missing", "done")).toBeUndefined();
 });
 
-test("updateRequestStatus rejects an invalid status", async () => {
+test("updateRequest rejects an invalid status", async () => {
   const created = await createRequest({
     title: "Order toner",
     details: "The printer is out.",
@@ -186,7 +184,7 @@ test("updateRequestStatus rejects an invalid status", async () => {
   });
 
   await expect(
-    updateRequestStatus(created.id, "archived" as RequestStatus),
+    updateRequest(created.id, "archived" as RequestStatus),
   ).rejects.toBeInstanceOf(z.ZodError);
   expect((await getRequest(created.id))?.status).toBe("open");
 });
