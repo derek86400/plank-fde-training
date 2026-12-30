@@ -9,6 +9,7 @@ with a landing page, a read-only `/settings` page and `/api/health`.
 
 - `pnpm dev`: local dev server
 - `pnpm check`: everything CI runs (ESLint with zero warnings, Prettier check, typegen + `tsc`, Vitest, production build)
+- `pnpm test:live`: live provider tests against the real API. Run after you change the prompt or a provider.
 - `pnpm format`: apply Prettier
 
 ## Conventions
