@@ -7,13 +7,15 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 import {
+  ANTHROPIC_MODELS,
+  OPENAI_MODELS,
   anthropic,
   defaultModel,
   openai,
   type Effort,
   type Provider,
 } from "@/lib/providers";
-import { Session } from "@/lib/session";
+import { Session, type SessionCost } from "@/lib/session";
 
 const PROVIDERS = ["anthropic", "openai"] as const;
 const EFFORTS = ["none", "low", "medium", "high", "xhigh", "max"] as const;
@@ -68,7 +70,51 @@ export function parseChatFlags(argv: string[]): ChatFlags {
 }
 
 export function providerFromFlags(flags: ChatFlags): Provider {
-  return flags.provider === "openai" ? openai() : anthropic();
+  return providerNamed(flags.provider);
+}
+
+export type ChatCommandResult = {
+  output?: string;
+  send?: string;
+  exit?: boolean;
+};
+
+export function handleChatLine(
+  session: Session,
+  line: string,
+): ChatCommandResult {
+  const text = line.trim();
+  if (!text) {
+    return {};
+  }
+  if (!text.startsWith("/")) {
+    return { send: text };
+  }
+
+  const space = text.indexOf(" ");
+  const command = space === -1 ? text : text.slice(0, space);
+  const rest = space === -1 ? "" : text.slice(space + 1).trim();
+
+  switch (command) {
+    case "/help":
+      return { output: helpText() };
+    case "/exit":
+      return { exit: true };
+    case "/cost":
+      return { output: formatCost(session.cost()) };
+    case "/system":
+      if (!rest) {
+        return { output: session.system };
+      }
+      session.system = rest;
+      return { output: "System prompt updated." };
+    case "/model":
+      return { output: handleModelCommand(session, rest) };
+    default:
+      return {
+        output: `Unknown command ${command}. Type /help for the list.`,
+      };
+  }
 }
 
 async function main() {
@@ -87,22 +133,23 @@ async function main() {
 
   try {
     for await (const line of rl) {
-      const text = line.trim();
-      if (!text) {
-        if (interactive) {
-          stdout.write("> ");
-        }
-        continue;
+      const result = handleChatLine(session, line);
+      if (result.exit) {
+        break;
       }
-
-      try {
-        await session.send(text, (chunk) => {
-          stdout.write(chunk);
-        });
-        stdout.write("\n");
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        stdout.write(`${message}\n`);
+      if (result.output) {
+        stdout.write(`${result.output}\n`);
+      } else if (result.send) {
+        try {
+          await session.send(result.send, (chunk) => {
+            stdout.write(chunk);
+          });
+          stdout.write("\n");
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          stdout.write(`${message}\n`);
+        }
       }
 
       if (interactive) {
@@ -112,6 +159,85 @@ async function main() {
   } finally {
     rl.close();
   }
+}
+
+function handleModelCommand(session: Session, rest: string): string {
+  if (!rest) {
+    return listModels(session);
+  }
+
+  const [first, second, ...extra] = rest.split(/\s+/);
+  if (!first || extra.length > 0) {
+    return "Usage: /model [provider] [model]";
+  }
+
+  if (isProviderName(first)) {
+    const provider = providerNamed(first);
+    const model = second ?? defaultModel(provider.models).id;
+    session.use(provider, model);
+    return `Using ${provider.name} ${model}.`;
+  }
+
+  if (second) {
+    return "Usage: /model [provider] [model]";
+  }
+
+  session.use(session.provider, first);
+  return `Using ${session.provider.name} ${first}.`;
+}
+
+function listModels(session: Session): string {
+  const lines = [
+    formatProviderModels("anthropic", ANTHROPIC_MODELS, session),
+    formatProviderModels("openai", OPENAI_MODELS, session),
+    `current: ${session.provider.name} ${session.model}`,
+  ];
+  return lines.join("\n");
+}
+
+function formatProviderModels(
+  name: string,
+  models: readonly { id: string }[],
+  session: Session,
+): string {
+  const ids = models.map((model) => {
+    const current =
+      session.provider.name === name && session.model === model.id ? " *" : "";
+    return `  ${model.id}${current}`;
+  });
+  return `${name}\n${ids.join("\n")}`;
+}
+
+function formatCost(cost: SessionCost): string {
+  const lines = [
+    `tokens: ${cost.inputTokens} in, ${cost.outputTokens} out`,
+    `cost: $${formatDollars(cost.dollars)}`,
+  ];
+  if (cost.unpricedModels.length > 0) {
+    lines.push(`unpriced: ${cost.unpricedModels.join(", ")}`);
+  }
+  return lines.join("\n");
+}
+
+function formatDollars(dollars: number): string {
+  if (dollars === 0) {
+    return "0";
+  }
+  return dollars.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+function helpText(): string {
+  return [
+    "/model [provider] [model]  switch models, or list them with no arguments",
+    "/system [text]             show or replace the system prompt",
+    "/cost                      show tokens and dollars for this session",
+    "/help                      show this list",
+    "/exit                      leave the chat",
+  ].join("\n");
+}
+
+function providerNamed(name: ChatFlags["provider"]): Provider {
+  return name === "openai" ? openai() : anthropic();
 }
 
 function isProviderName(value: string): value is ChatFlags["provider"] {
