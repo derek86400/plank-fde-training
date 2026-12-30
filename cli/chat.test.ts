@@ -65,6 +65,7 @@ test("/help lists the commands and /exit leaves the chat", () => {
   expect(handleChatLine(session, "/help").output).toContain("/model");
   expect(handleChatLine(session, "/help").output).toContain("/system");
   expect(handleChatLine(session, "/help").output).toContain("/cost");
+  expect(handleChatLine(session, "/help").output).toContain("/research");
   expect(handleChatLine(session, "/help").output).toContain("/exit");
   expect(handleChatLine(session, "/exit")).toEqual({ exit: true });
 });
@@ -106,6 +107,22 @@ test("/cost reports tokens and dollars", async () => {
   expect(handleChatLine(session, "/cost").output).toBe(
     "tokens: 10 in, 4 out\ncost: $0.000003",
   );
+});
+
+test("/research needs a question and otherwise starts the chain", () => {
+  const session = new Session({ provider: fakeProvider() });
+
+  expect(handleChatLine(session, "/research").output).toBe(
+    "Usage: /research <question>",
+  );
+  expect(
+    handleChatLine(
+      session,
+      "/research How much can a support agent refund without approval?",
+    ),
+  ).toEqual({
+    research: "How much can a support agent refund without approval?",
+  });
 });
 
 test("a plain line is sent to the model", () => {

@@ -22,8 +22,9 @@ updated: 2026-11-18
 test("every policy file in content/policies is valid", () => {
   const policies = getPolicies();
 
-  expect(policies).toHaveLength(9);
-  expect(new Set(policies.map((p) => p.slug)).size).toBe(9);
+  expect(policies).toHaveLength(10);
+  expect(new Set(policies.map((p) => p.slug)).size).toBe(10);
+  expect(getPolicy("refunds")?.ownerTeam).toBe("Support");
   expect(getPolicy("expenses")?.ownerTeam).toBe("Finance");
   expect(getPolicy("travel")?.title).toBe("Travel");
   expect(getPolicy("learning")?.ownerTeam).toBe("People");

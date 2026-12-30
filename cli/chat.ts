@@ -77,6 +77,7 @@ export function providerFromFlags(flags: ChatFlags): Provider {
 export type ChatCommandResult = {
   output?: string;
   send?: string;
+  research?: string;
   exit?: boolean;
 };
 
@@ -111,6 +112,11 @@ export function handleChatLine(
       return { output: "System prompt updated." };
     case "/model":
       return { output: handleModelCommand(session, rest) };
+    case "/research":
+      if (!rest) {
+        return { output: "Usage: /research <question>" };
+      }
+      return { research: rest };
     default:
       return {
         output: `Unknown command ${command}. Type /help for the list.`,
@@ -143,6 +149,14 @@ async function main() {
       } else if (result.send) {
         try {
           await writeTurn(session, result.send);
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          stdout.write(`${message}\n`);
+        }
+      } else if (result.research) {
+        try {
+          await writeResearch(session, result.research);
         } catch (error) {
           const message =
             error instanceof Error ? error.message : String(error);
@@ -188,6 +202,38 @@ async function writeTurn(session: Session, text: string): Promise<void> {
   if (needsNewline || !wrote) {
     stdout.write("\n");
   }
+}
+
+async function writeResearch(
+  session: Session,
+  question: string,
+): Promise<void> {
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let needsNewline = false;
+
+  await session.research(question, {
+    step(message) {
+      stdout.write(`${formatStep(message)}\n`);
+    },
+    text(delta) {
+      stdout.write(delta);
+      needsNewline = !delta.endsWith("\n");
+    },
+    spend(_model, usage) {
+      inputTokens += usage.inputTokens;
+      outputTokens += usage.outputTokens;
+    },
+  });
+
+  if (needsNewline) {
+    stdout.write("\n");
+  }
+  stdout.write(`tokens: ${inputTokens} in, ${outputTokens} out\n`);
+}
+
+function formatStep(message: string): string {
+  return stdout.isTTY ? `\x1b[2m${message}\x1b[0m` : message;
 }
 
 function handleModelCommand(session: Session, rest: string): string {
@@ -259,6 +305,7 @@ function helpText(): string {
   return [
     "/model [provider] [model]  switch models, or list them with no arguments",
     "/system [text]             show or replace the system prompt",
+    "/research <question>       answer from policies and sources, with citations",
     "/cost                      show tokens and dollars for this session",
     "/help                      show this list",
     "/exit                      leave the chat",

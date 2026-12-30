@@ -11,6 +11,7 @@ import {
   type ToolCall,
   type Usage,
 } from "@/lib/providers";
+import { research, type ResearchEvents } from "@/lib/research";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 import { tools } from "@/lib/tools";
 
@@ -110,6 +111,31 @@ export class Session {
   use(provider: Provider, model: string): void {
     this.provider = provider;
     this.model = model;
+  }
+
+  record(model: string, usage: Usage): void {
+    this.turns.push({
+      user: "",
+      assistant: "",
+      model,
+      usage,
+      pricePerMillion: priceFor(this.provider, model),
+    });
+  }
+
+  async research(question: string, on: ResearchEvents): Promise<string> {
+    return research(question, this.provider, {
+      step(message) {
+        on.step(message);
+      },
+      text(delta) {
+        on.text(delta);
+      },
+      spend: (model, usage) => {
+        this.record(model, usage);
+        on.spend(model, usage);
+      },
+    });
   }
 
   cost(): SessionCost {

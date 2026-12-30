@@ -265,6 +265,28 @@ test("cost prices each turn by the model that answered it", async () => {
   });
 });
 
+test("record adds a chain call to the session cost", () => {
+  const session = new Session({
+    provider: fakeProvider(),
+    model: "claude-haiku-5-5",
+  });
+
+  session.record("claude-haiku-5-5", { inputTokens: 10, outputTokens: 4 });
+  session.record("claude-sonnet-5-6", {
+    inputTokens: 1_000_000,
+    outputTokens: 500_000,
+  });
+
+  // Haiku: 10 * $0.10/M + 4 * $0.50/M = $0.000003
+  // Sonnet: 1M * $2 + 0.5M * $10 = $7
+  expect(session.cost()).toEqual({
+    inputTokens: 1_000_010,
+    outputTokens: 500_004,
+    dollars: 7.000003,
+    unpricedModels: [],
+  });
+});
+
 test("cost names a model that has no published price", async () => {
   const session = new Session({
     provider: fakeProvider(async (_completion, events) => {
