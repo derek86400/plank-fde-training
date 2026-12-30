@@ -38,15 +38,20 @@ export async function track(
   });
 }
 
-async function TrackPageView() {
-  await track("page_view");
+type TrackProps = {
+  // Route pattern of the page, e.g. "/requests/new". Never include user input.
+  path: string;
+};
+
+async function TrackPageView({ path }: TrackProps) {
+  await track("page_view", { path });
   return null;
 }
 
-export function Track() {
+export function Track({ path }: TrackProps) {
   return (
     <Suspense fallback={null}>
-      <TrackPageView />
+      <TrackPageView path={path} />
     </Suspense>
   );
 }

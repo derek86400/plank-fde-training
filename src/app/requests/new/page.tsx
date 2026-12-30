@@ -22,7 +22,7 @@ export default function NewRequestPage() {
           <p className="text-muted-foreground mt-3 max-w-xl text-base">
             Describe what you need and which team should pick it up.
           </p>
-          <Track />
+          <Track path="/requests/new" />
           <div className="mt-8">
             <RequestForm />
           </div>
