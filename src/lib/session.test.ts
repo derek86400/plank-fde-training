@@ -134,6 +134,32 @@ test("a turn that fails leaves nothing in the history", async () => {
 
   expect(session.messages).toEqual(before.messages);
   expect(session.turns).toEqual(before.turns);
+  expect(session.cost()).toEqual({
+    inputTokens: 4,
+    outputTokens: 2,
+    dollars: 0.000028,
+    unpricedModels: [],
+  });
+});
+
+test("a first turn that fails leaves the history empty", async () => {
+  const session = new Session({
+    provider: fakeProvider(async (_completion, onText) => {
+      onText("par");
+      throw new Error("provider failed");
+    }),
+  });
+
+  await expect(session.send("Hi", () => {})).rejects.toThrow("provider failed");
+
+  expect(session.messages).toEqual([]);
+  expect(session.turns).toEqual([]);
+  expect(session.cost()).toEqual({
+    inputTokens: 0,
+    outputTokens: 0,
+    dollars: 0,
+    unpricedModels: [],
+  });
 });
 
 test("use switches the provider and model without clearing the conversation", async () => {
