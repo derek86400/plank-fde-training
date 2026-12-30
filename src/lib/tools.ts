@@ -20,6 +20,15 @@ export function tool<Schema extends z.ZodType>(
   return definition;
 }
 
+export function jsonSchema(definition: Tool): {
+  type: "object";
+  [key: string]: unknown;
+} {
+  const schema = z.toJSONSchema(definition.input) as Record<string, unknown>;
+  delete schema.$schema;
+  return { type: "object", ...schema };
+}
+
 const calculator = tool({
   name: "calculator",
   description:

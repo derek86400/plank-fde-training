@@ -4,7 +4,7 @@ import { ANTHROPIC_MODELS, type Provider } from "@/lib/providers";
 import { Session } from "@/lib/session";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
-import { handleChatLine, parseChatFlags } from "./chat";
+import { formatToolCall, handleChatLine, parseChatFlags } from "./chat";
 
 function fakeProvider(): Provider {
   return {
@@ -113,4 +113,15 @@ test("a plain line is sent to the model", () => {
   expect(handleChatLine(session, "What is the leave policy?")).toEqual({
     send: "What is the leave policy?",
   });
+});
+
+test("a tool call is shown with its input", () => {
+  expect(
+    formatToolCall({
+      name: "calculator",
+      input: { expression: "1234 * 5678" },
+      result: "7006652",
+      failed: false,
+    }),
+  ).toContain('calculator {"expression":"1234 * 5678"}');
 });

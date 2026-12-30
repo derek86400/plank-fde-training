@@ -8,9 +8,11 @@ import {
   type Message,
   type Provider,
   type TokenPrice,
+  type ToolCall,
   type Usage,
 } from "@/lib/providers";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
+import { tools } from "@/lib/tools";
 
 const DEFAULT_MAX_TOKENS = 1024;
 const TOKENS_PER_MILLION = 1_000_000;
@@ -58,7 +60,11 @@ export class Session {
     this.effort = options.effort;
   }
 
-  async send(text: string, onText: (text: string) => void): Promise<Usage> {
+  async send(
+    text: string,
+    onText: (text: string) => void,
+    onTool?: (call: ToolCall) => void,
+  ): Promise<Usage> {
     const pending: Message[] = [
       ...this.messages,
       { role: "user", content: text },
@@ -69,6 +75,7 @@ export class Session {
       system: this.system,
       messages: pending,
       maxTokens: this.maxTokens,
+      tools: tools(),
       ...(this.temperature !== undefined
         ? { temperature: this.temperature }
         : {}),
@@ -80,7 +87,9 @@ export class Session {
         chunks.push(delta);
         onText(delta);
       },
-      tool() {},
+      tool(call) {
+        onTool?.(call);
+      },
     });
 
     const assistant = chunks.join("");

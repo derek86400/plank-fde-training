@@ -14,6 +14,7 @@ import {
   openai,
   type Effort,
   type Provider,
+  type ToolCall,
 } from "@/lib/providers";
 import { Session, type SessionCost } from "@/lib/session";
 
@@ -141,10 +142,7 @@ async function main() {
         stdout.write(`${result.output}\n`);
       } else if (result.send) {
         try {
-          await session.send(result.send, (chunk) => {
-            stdout.write(chunk);
-          });
-          stdout.write("\n");
+          await writeTurn(session, result.send);
         } catch (error) {
           const message =
             error instanceof Error ? error.message : String(error);
@@ -158,6 +156,37 @@ async function main() {
     }
   } finally {
     rl.close();
+  }
+}
+
+export function formatToolCall(call: ToolCall): string {
+  const line = `${call.name} ${JSON.stringify(call.input)}`;
+  return stdout.isTTY ? `\x1b[2m${line}\x1b[0m` : line;
+}
+
+async function writeTurn(session: Session, text: string): Promise<void> {
+  let wrote = false;
+  let needsNewline = false;
+
+  await session.send(
+    text,
+    (chunk) => {
+      stdout.write(chunk);
+      wrote = true;
+      needsNewline = !chunk.endsWith("\n");
+    },
+    (call) => {
+      if (needsNewline) {
+        stdout.write("\n");
+      }
+      stdout.write(`${formatToolCall(call)}\n`);
+      wrote = true;
+      needsNewline = false;
+    },
+  );
+
+  if (needsNewline || !wrote) {
+    stdout.write("\n");
   }
 }
 

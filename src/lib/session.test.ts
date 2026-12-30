@@ -95,6 +95,9 @@ test("send streams one reply and keeps both messages for the next turn", async (
     temperature: 0.2,
     effort: "low",
   });
+  expect(seen[0]?.tools?.map((tool) => tool.name)).toEqual(
+    expect.arrayContaining(["calculator", "read_url", "save_note"]),
+  );
   expect(seen[1]?.messages).toEqual([
     { role: "user", content: "Hi" },
     { role: "assistant", content: "Hello" },
@@ -106,6 +109,32 @@ test("send streams one reply and keeps both messages for the next turn", async (
     { role: "user", content: "Again" },
     { role: "assistant", content: "Still here" },
   ]);
+});
+
+test("send reports each tool call as it happens", async () => {
+  const session = new Session({
+    provider: fakeProvider(async (_completion, events) => {
+      events.tool({
+        name: "calculator",
+        input: { expression: "1+1" },
+        result: "2",
+        failed: false,
+      });
+      events.text("2");
+      return { inputTokens: 4, outputTokens: 1 };
+    }),
+  });
+
+  const calls: string[] = [];
+  await session.send(
+    "What is 1+1?",
+    () => {},
+    (call) => {
+      calls.push(`${call.name} ${JSON.stringify(call.input)}`);
+    },
+  );
+
+  expect(calls).toEqual(['calculator {"expression":"1+1"}']);
 });
 
 test("a turn that fails leaves nothing in the history", async () => {
