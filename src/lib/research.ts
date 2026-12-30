@@ -1,7 +1,8 @@
 // A research chain: plan sources, read them, extract facts, then write a cited answer.
 // The small model plans up to 3 policies and 3 web searches. Those policies and,
 // with a Brave key, the top result of each search are read next. The large model
-// then extracts the relevant facts from each source as bullet points.
+// extracts the relevant facts from each source, then writes the answer with a
+// numbered citation after every fact and a source list at the end.
 
 import * as z from "zod";
 
@@ -17,6 +18,7 @@ import { readPage, searchWeb } from "@/lib/web";
 
 const PLAN_MAX_TOKENS = 512;
 const EXTRACT_MAX_TOKENS = 1024;
+const WRITE_MAX_TOKENS = 2048;
 
 const planSchema = z.object({
   policies: z.array(z.string().trim().min(1)).max(3),
@@ -50,13 +52,40 @@ export async function research(
   question: string,
   provider: Provider,
   on: ResearchEvents,
-): Promise<ResearchNote[]> {
+): Promise<string> {
   on.step("Planning sources");
   const plan = await planResearch(question, provider, on);
   on.step("Reading sources");
   const sources = await readSources(plan);
   on.step("Extracting facts");
-  return extractNotes(question, sources, provider, on);
+  const notes = await extractNotes(question, sources, provider, on);
+  on.step("Writing the answer");
+  return writeAnswer(question, notes, provider, on);
+}
+
+async function writeAnswer(
+  question: string,
+  notes: ResearchNote[],
+  provider: Provider,
+  on: ResearchEvents,
+): Promise<string> {
+  if (notes.length === 0) {
+    const answer =
+      "No sources were found for that question, so I cannot cite an answer.";
+    on.text(answer);
+    return answer;
+  }
+
+  const model = defaultModel(provider.models).id;
+  return ask(
+    provider,
+    model,
+    writeSystemPrompt(),
+    [{ role: "user", content: writeUserPrompt(question, notes) }],
+    on,
+    WRITE_MAX_TOKENS,
+    true,
+  );
 }
 
 async function extractNotes(
@@ -207,6 +236,7 @@ async function ask(
   messages: Message[],
   on: ResearchEvents,
   maxTokens: number,
+  streamText = false,
 ): Promise<string> {
   const chunks: string[] = [];
   const usage = await provider.stream(
@@ -219,6 +249,9 @@ async function ask(
     {
       text(delta) {
         chunks.push(delta);
+        if (streamText) {
+          on.text(delta);
+        }
       },
       tool() {},
     },
@@ -300,6 +333,30 @@ function extractSystemPrompt(): string {
     "Keep each bullet short and specific, including limits, amounts, and deadlines when the source states them.",
     "If the source has nothing relevant, reply with a single bullet that says so.",
   ].join("\n");
+}
+
+function writeSystemPrompt(): string {
+  return [
+    "You write a research answer from numbered notes.",
+    "Use only facts that appear in the notes.",
+    "Put a numbered citation after every fact, matching the note it came from, such as [1].",
+    "If two notes support the same fact, cite both.",
+    "End with a source list that repeats each number, title, and location.",
+    "Do not invent sources or citation numbers.",
+    "Be brief and plain.",
+  ].join("\n");
+}
+
+function writeUserPrompt(question: string, notes: ResearchNote[]): string {
+  const body = notes
+    .map((note) =>
+      [`[${note.number}] ${note.title}`, note.location, note.bullets].join(
+        "\n",
+      ),
+    )
+    .join("\n\n");
+
+  return [`Question: ${question}`, "", "Notes:", body].join("\n");
 }
 
 function extractUserPrompt(question: string, source: ResearchSource): string {
