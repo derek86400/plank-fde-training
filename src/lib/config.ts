@@ -52,3 +52,8 @@ export function getOpenAiApiKey(): string | undefined {
   const key = process.env.OPENAI_API_KEY?.trim();
   return key ? key : undefined;
 }
+
+export function getBraveSearchKey(): string | undefined {
+  const key = process.env.BRAVE_SEARCH_KEY?.trim();
+  return key ? key : undefined;
+}
