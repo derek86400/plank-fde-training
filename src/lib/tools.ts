@@ -23,7 +23,7 @@ export function tool<Schema extends z.ZodType>(
 const calculator = tool({
   name: "calculator",
   description:
-    "Evaluates an arithmetic expression exactly. Call it for any calculation, even a simple one, instead of working the numbers out yourself. Supports + - * / % ^ and parentheses.",
+    "Call it for any calculation, even a simple one such as a total, difference, percentage, or 1234 * 5678. Evaluates + - * / % ^ and parentheses exactly. Do not work the numbers out yourself.",
   input: z.object({
     expression: z.string().min(1).describe("The expression to evaluate."),
   }),
@@ -35,7 +35,7 @@ const calculator = tool({
 const readUrl = tool({
   name: "read_url",
   description:
-    "Fetches a public web page and returns its text. Call it when the user shares a link or asks what a page says. Only public http and https pages can be read.",
+    "Call it when the user shares a link, asks what a public page says, or when a search result needs to be read before quoting it. Fetches the page and returns its text. Only public http and https pages can be read.",
   input: z.object({
     url: z.string().min(1).describe("The full URL, starting with https://."),
   }),
@@ -48,7 +48,7 @@ const readUrl = tool({
 const saveNoteTool = tool({
   name: "save_note",
   description:
-    "Saves a short note for later. Call it when the user asks you to remember, note down, or keep something.",
+    "Call it when the user asks you to remember, note down, or keep something for later. Saves a short note in WorkBot's database. Do not call it unless they asked you to keep the note.",
   input: z.object({
     text: z.string().min(1).describe("The note to save."),
   }),
@@ -62,7 +62,7 @@ function webSearchTool(key: string) {
   return tool({
     name: "web_search",
     description:
-      "Searches the public web and returns titles, URLs, and snippets. Call it for facts that may be recent or that are not in company documents.",
+      "Call it when the question needs current public information or facts outside company documents. Searches the web and returns titles, URLs, and snippets. Read the best result with read_url before relying on it. Do not use it for company policies.",
     input: z.object({
       query: z.string().min(1).describe("The search query."),
     }),

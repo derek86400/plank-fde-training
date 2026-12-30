@@ -26,3 +26,16 @@ test("registers web_search when a Brave Search key is configured", () => {
     "web_search",
   ]);
 });
+
+test("each description says when to call the tool", () => {
+  vi.stubEnv("BRAVE_SEARCH_KEY", "test-brave-key");
+  const registered = tools();
+
+  expect(
+    registered.find((item) => item.name === "calculator")?.description,
+  ).toMatch(/any calculation/i);
+
+  for (const item of registered) {
+    expect(item.description).toMatch(/^Call it when|^Call it for/);
+  }
+});
