@@ -42,3 +42,13 @@ export function getPosthogPersonalKey(): string | undefined {
   const key = process.env.POSTHOG_PERSONAL_KEY?.trim();
   return key ? key : undefined;
 }
+
+export function getAnthropicApiKey(): string | undefined {
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
+  return key ? key : undefined;
+}
+
+export function getOpenAiApiKey(): string | undefined {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  return key ? key : undefined;
+}
