@@ -2,17 +2,19 @@ import { beforeEach, expect, test } from "vitest";
 import * as z from "zod";
 
 import {
-  countRequestsByStatus,
-  createRequest,
-  getRequest,
-  listRequests,
   requestSchema,
-  resetRequests,
-  updateRequestStatus,
   workRequestSchema,
   type Request,
   type RequestStatus,
   type WorkRequest,
+} from "@/lib/request-model";
+import {
+  countRequestsByStatus,
+  createRequest,
+  getRequest,
+  listRequests,
+  resetRequests,
+  updateRequestStatus,
 } from "@/lib/requests";
 
 beforeEach(() => {

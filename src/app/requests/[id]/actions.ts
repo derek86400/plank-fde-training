@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 
-import { statusSchema, updateRequestStatus } from "@/lib/requests";
+import { statusSchema } from "@/lib/request-model";
+import { updateRequestStatus } from "@/lib/requests";
 
 export async function changeStatus(
   id: string,

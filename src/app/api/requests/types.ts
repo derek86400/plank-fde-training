@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { createRequestSchema, workRequestSchema } from "@/lib/requests";
+import { createRequestSchema, workRequestSchema } from "@/lib/request-model";
 
 export const requestsRequestSchema = createRequestSchema;
 

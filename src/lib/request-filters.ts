@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { STATUSES, TEAMS, type WorkRequest } from "@/lib/requests";
+import { STATUSES, TEAMS, type WorkRequest } from "@/lib/request-model";
 
 type SearchParamValue = string | string[] | undefined;
 

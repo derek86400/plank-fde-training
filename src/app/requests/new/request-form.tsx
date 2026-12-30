@@ -9,7 +9,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { PRIORITIES, TEAMS } from "@/lib/requests";
+import { PRIORITIES, TEAMS } from "@/lib/request-model";
 
 import { submitRequest, type RequestFormState } from "./actions";
 

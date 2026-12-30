@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
-import { createRequest, createRequestSchema } from "@/lib/requests";
+import { createRequestSchema } from "@/lib/request-model";
+import { createRequest } from "@/lib/requests";
 
 export type RequestFormValues = {
   title: string;
