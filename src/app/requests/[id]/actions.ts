@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 
+import { track } from "@/lib/analytics";
 import { statusSchema } from "@/lib/request-model";
 import { updateRequest } from "@/lib/requests";
 
@@ -22,5 +23,9 @@ export async function changeStatus(
     notFound();
   }
 
+  await track("status_changed", {
+    requestId: updated.id,
+    team: updated.team,
+  });
   refresh();
 }

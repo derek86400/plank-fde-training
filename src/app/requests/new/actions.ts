@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
+import { track } from "@/lib/analytics";
 import { createRequestSchema } from "@/lib/request-model";
 import { createRequest } from "@/lib/requests";
 
@@ -55,6 +56,10 @@ export async function submitRequest(
     };
   }
 
-  await createRequest(parsed.data);
+  const request = await createRequest(parsed.data);
+  await track("request_submitted", {
+    requestId: request.id,
+    team: request.team,
+  });
   redirect("/requests");
 }

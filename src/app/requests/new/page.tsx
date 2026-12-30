@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { SiteHeader } from "@/components/site-header";
+import { Track } from "@/lib/analytics";
 
 import { RequestForm } from "./request-form";
 
@@ -21,6 +22,7 @@ export default function NewRequestPage() {
           <p className="text-muted-foreground mt-3 max-w-xl text-base">
             Describe what you need and which team should pick it up.
           </p>
+          <Track />
           <div className="mt-8">
             <RequestForm />
           </div>
