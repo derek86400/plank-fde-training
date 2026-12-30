@@ -31,8 +31,8 @@ function formData(values: Record<string, string>): FormData {
   return data;
 }
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
   redirect.mockClear();
 });
 

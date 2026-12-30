@@ -8,4 +8,5 @@ export const schema = [
     status text NOT NULL,
     created_at text NOT NULL
   )`,
+  `ALTER TABLE requests ADD COLUMN IF NOT EXISTS created_seq bigserial`,
 ];

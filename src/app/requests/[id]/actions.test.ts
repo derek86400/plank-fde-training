@@ -32,8 +32,8 @@ async function openRequest() {
   });
 }
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
   refresh.mockClear();
   notFound.mockClear();
 });

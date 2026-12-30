@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 
+import { query } from "@/lib/db";
 import {
   createRequestSchema,
   statusSchema,
@@ -9,20 +10,33 @@ import {
   type WorkRequest,
 } from "@/lib/request-model";
 
-const REQUESTS_KEY = "workbotRequests";
+const REQUEST_COLUMNS =
+  "id, title, details, team, priority, status, created_at";
 
-type RequestsGlobal = typeof globalThis & {
-  [REQUESTS_KEY]?: WorkRequest[];
+type RequestRow = {
+  id: unknown;
+  title: unknown;
+  details: unknown;
+  team: unknown;
+  priority: unknown;
+  status: unknown;
+  created_at: unknown;
 };
 
-function getRequestStore(): WorkRequest[] {
-  const globalStore = globalThis as RequestsGlobal;
-  globalStore[REQUESTS_KEY] ??= [];
-  return globalStore[REQUESTS_KEY];
+function parseRequest(row: RequestRow): WorkRequest {
+  return workRequestSchema.parse({
+    id: row.id,
+    title: row.title,
+    details: row.details,
+    team: row.team,
+    priority: row.priority,
+    status: row.status,
+    createdAt: row.created_at,
+  });
 }
 
-export function resetRequests(): void {
-  getRequestStore().length = 0;
+export async function resetRequests(): Promise<void> {
+  await query("DELETE FROM requests");
 }
 
 export async function createRequest(
@@ -30,44 +44,54 @@ export async function createRequest(
 ): Promise<WorkRequest> {
   await io();
   const parsed = createRequestSchema.parse(input);
-  const request = workRequestSchema.parse({
-    id: crypto.randomUUID(),
-    title: parsed.title,
-    details: parsed.details,
-    team: parsed.team,
-    priority: parsed.priority ?? "normal",
-    status: "open",
-    createdAt: new Date().toISOString(),
-  });
+  const rows = await query<RequestRow>(
+    `INSERT INTO requests (${REQUEST_COLUMNS})
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING ${REQUEST_COLUMNS}`,
+    [
+      crypto.randomUUID(),
+      parsed.title,
+      parsed.details,
+      parsed.team,
+      parsed.priority ?? "normal",
+      "open",
+      new Date().toISOString(),
+    ],
+  );
 
-  getRequestStore().unshift(request);
-  return request;
+  if (!rows[0]) {
+    throw new Error("INSERT INTO requests returned no row");
+  }
+
+  return parseRequest(rows[0]);
 }
 
 export async function listRequests(): Promise<WorkRequest[]> {
   await io();
-  return [...getRequestStore()];
+  const rows = await query<RequestRow>(
+    `SELECT ${REQUEST_COLUMNS}
+     FROM requests
+     ORDER BY created_seq DESC`,
+  );
+
+  return rows.map(parseRequest);
 }
 
-export async function updateRequestStatus(
+export async function updateRequest(
   id: string,
   status: RequestStatus,
 ): Promise<WorkRequest | undefined> {
   await io();
   const nextStatus = statusSchema.parse(status);
-  const store = getRequestStore();
-  const index = store.findIndex((request) => request.id === id);
+  const rows = await query<RequestRow>(
+    `UPDATE requests
+     SET status = $2
+     WHERE id = $1
+     RETURNING ${REQUEST_COLUMNS}`,
+    [id, nextStatus],
+  );
 
-  if (index === -1) {
-    return undefined;
-  }
-
-  const updated = workRequestSchema.parse({
-    ...store[index],
-    status: nextStatus,
-  });
-  store[index] = updated;
-  return updated;
+  return rows[0] ? parseRequest(rows[0]) : undefined;
 }
 
 export function countRequestsByStatus(
@@ -88,5 +112,12 @@ export function countRequestsByStatus(
 
 export async function getRequest(id: string): Promise<WorkRequest | undefined> {
   await io();
-  return getRequestStore().find((request) => request.id === id);
+  const rows = await query<RequestRow>(
+    `SELECT ${REQUEST_COLUMNS}
+     FROM requests
+     WHERE id = $1`,
+    [id],
+  );
+
+  return rows[0] ? parseRequest(rows[0]) : undefined;
 }

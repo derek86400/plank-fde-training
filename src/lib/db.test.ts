@@ -46,4 +46,6 @@ test("startup runs the schema and the statements are safe to run again", async (
   );
 
   expect(stored).toEqual([{ id: "req-1", title: "Replace the lobby printer" }]);
+
+  await query("DELETE FROM requests WHERE id = $1", ["req-1"]);
 });

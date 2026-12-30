@@ -9,8 +9,8 @@ import {
   requestsErrorResponseSchema,
 } from "./types";
 
-beforeEach(() => {
-  resetRequests();
+beforeEach(async () => {
+  await resetRequests();
 });
 
 test("GET /api/requests returns every request", async () => {
