@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 import { Chat } from "@/components/chat";
 
-export function AssistantChat() {
-  const [id, setId] = useState<string | null>(null);
+function subscribeToBrowser() {
+  return () => {};
+}
 
-  useEffect(() => {
-    setId(crypto.randomUUID());
-  }, []);
+function getServerConversationId() {
+  return null;
+}
+
+export function AssistantChat() {
+  const conversationId = useRef<string | null>(null);
+  const id = useSyncExternalStore(
+    subscribeToBrowser,
+    () => {
+      conversationId.current ??= crypto.randomUUID();
+      return conversationId.current;
+    },
+    getServerConversationId,
+  );
 
   if (!id) {
     return null;

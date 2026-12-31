@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { Chat } from "@/components/chat";
 import { Conversations } from "@/components/conversations";
@@ -11,20 +11,27 @@ import {
   upsert,
 } from "@/lib/conversations";
 
+function getServerConversationId() {
+  return null;
+}
+
 export function ChatWorkspace() {
   const conversations = useSyncExternalStore(
     subscribe,
     getConversations,
     getServerConversations,
   );
-  const [activeId, setActiveId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setActiveId(
-      (current) => current ?? getConversations()[0]?.id ?? crypto.randomUUID(),
-    );
-  }, []);
-
+  const bootId = useRef<string | null>(null);
+  const initialId = useSyncExternalStore(
+    subscribe,
+    () => {
+      bootId.current ??= getConversations()[0]?.id ?? crypto.randomUUID();
+      return bootId.current;
+    },
+    getServerConversationId,
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const activeId = selectedId ?? initialId;
   const active = conversations.find(
     (conversation) => conversation.id === activeId,
   );
@@ -34,8 +41,8 @@ export function ChatWorkspace() {
       <Conversations
         conversations={conversations}
         activeId={activeId ?? ""}
-        onSelect={setActiveId}
-        onNew={() => setActiveId(crypto.randomUUID())}
+        onSelect={setSelectedId}
+        onNew={() => setSelectedId(crypto.randomUUID())}
       />
       <div className="mx-auto flex min-h-0 w-full max-w-3xl min-w-0 flex-1 flex-col">
         {activeId ? (

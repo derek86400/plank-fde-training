@@ -20,6 +20,15 @@ export default function Home() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link
+              href="/chat"
+              className={cn(
+                buttonVariants(),
+                "bg-canary text-carbon-ink h-12 px-5 text-base hover:bg-white",
+              )}
+            >
+              Chat
+            </Link>
+            <Link
               href="/admin/settings"
               className={cn(
                 buttonVariants(),
