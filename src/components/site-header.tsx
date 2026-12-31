@@ -12,6 +12,12 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-4">
           <Link
+            href="/chat"
+            className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+          >
+            Chat
+          </Link>
+          <Link
             href="/requests"
             className="flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
           >

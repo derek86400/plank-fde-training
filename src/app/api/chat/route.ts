@@ -12,6 +12,8 @@ import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 
 import { chatRequestSchema } from "./types";
 
+export const maxDuration = 60;
+
 const MAX_TOOL_STEPS = 8;
 
 export async function POST(request: Request) {
