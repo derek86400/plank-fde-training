@@ -1,6 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 
 import { Message } from "@/components/message";
@@ -9,8 +10,20 @@ import { Textarea } from "@/components/ui/textarea";
 
 const BOTTOM_GAP_PX = 48;
 
-export function Chat({ id }: { id: string }) {
-  const { messages, sendMessage, status, stop } = useChat({ id });
+export function Chat({
+  id,
+  messages: initialMessages,
+  onMessages,
+}: {
+  id: string;
+  messages?: UIMessage[];
+  onMessages?: (messages: UIMessage[]) => void;
+}) {
+  const { messages, sendMessage, status, stop } = useChat({
+    id,
+    messages: initialMessages,
+    onFinish: ({ messages: finished }) => onMessages?.(finished),
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const [input, setInput] = useState("");
