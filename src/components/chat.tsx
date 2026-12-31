@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Message } from "@/components/message";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 const BOTTOM_GAP_PX = 48;
 
@@ -29,6 +30,16 @@ export function Chat({ id }: { id: string }) {
     }
     const distance = list.scrollHeight - list.scrollTop - list.clientHeight;
     followRef.current = distance <= BOTTOM_GAP_PX;
+  }
+
+  function send() {
+    const text = input.trim();
+    if (!text || status !== "ready") {
+      return;
+    }
+    followRef.current = true;
+    void sendMessage({ text });
+    setInput("");
   }
 
   return (
@@ -56,24 +67,29 @@ export function Chat({ id }: { id: string }) {
         </div>
       ) : null}
       <form
-        className="flex gap-2 border-t px-5 py-3"
+        className="flex items-end gap-2 border-t px-5 py-3"
         onSubmit={(event) => {
           event.preventDefault();
-          const text = input.trim();
-          if (!text || status !== "ready") {
-            return;
-          }
-          followRef.current = true;
-          void sendMessage({ text });
-          setInput("");
+          send();
         }}
       >
-        <input
+        <Textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey) {
+              return;
+            }
+            if (event.nativeEvent.isComposing) {
+              return;
+            }
+            event.preventDefault();
+            send();
+          }}
           disabled={status !== "ready"}
           placeholder="Ask WorkBot"
-          className="border-input min-h-11 flex-1 rounded-lg border px-3 text-sm"
+          rows={1}
+          className="max-h-40 min-h-11 flex-1 resize-none"
         />
         <Button type="submit" disabled={status !== "ready"}>
           Send
