@@ -57,3 +57,20 @@ export function getBraveSearchKey(): string | undefined {
   const key = process.env.BRAVE_SEARCH_KEY?.trim();
   return key ? key : undefined;
 }
+
+export type ChatProviderName = "anthropic" | "openai";
+
+export function getChatProvider(): ChatProviderName {
+  const provider = process.env.CHAT_PROVIDER?.trim() || "anthropic";
+  if (provider === "anthropic" || provider === "openai") {
+    return provider;
+  }
+  throw new Error(
+    `Unknown CHAT_PROVIDER "${provider}". Use anthropic or openai.`,
+  );
+}
+
+export function getChatModelId(): string | undefined {
+  const id = process.env.CHAT_MODEL?.trim();
+  return id ? id : undefined;
+}
