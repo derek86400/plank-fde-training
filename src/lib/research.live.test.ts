@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { anthropic, type Provider, type Usage } from "@/lib/providers";
+import { anthropic, type Provider } from "@/lib/providers";
 import { research } from "@/lib/research";
 
 test("the small model cites the refunds policy in both research roles", async () => {
@@ -11,7 +11,7 @@ test("the small model cites the refunds policy in both research roles", async ()
     {
       step() {},
       text() {},
-      spend(model: string, _usage: Usage) {
+      spend(model: string) {
         models.push(model);
       },
     },
